@@ -46,7 +46,8 @@ systemctl is-active chrony; systemctl is-enabled chrony
 ```
 
 ```text
-(à compléter)
+active
+enabled
 ```
 
 ## 2. Serveurs primaires cohérents avec la position géographique
@@ -58,7 +59,19 @@ chronyc sources -v
 ```
 
 ```text
-(à compléter)
+  .-- Source mode  '^' = server, '=' = peer, '#' = local clock.
+ / .- Source state '*' = current best, '+' = combined, '-' = not combined,
+| /             'x' = may be in error, '~' = too variable, '?' = unusable.
+||                                                 .- xxxx [ yyyy ] +/- zzzz
+||      Reachability register (octal) -.           |  xxxx = adjusted offset,
+||      Log2(Polling interval) --.      |          |  yyyy = measured offset,
+||                                \     |          |  zzzz = estimated error.
+||                                 |    |           \
+MS Name/IP address         Stratum Poll Reach LastRx Last sample
+===============================================================================
+^? ntp11.metas.ch                1   6     1    55   -139ms[ -139ms] +/- 4411us
+^? dataway.ch                    2   6     1    54   -139ms[ -139ms] +/-   56ms
+^? bart.nexellent.net            2   6     1    55   -141ms[ -141ms] +/-   29ms
 ```
 
 ## 3. Stratum = 2
@@ -144,7 +157,11 @@ chronyc sources
 ```
 
 ```text
-(à compléter : doit montrer ntp11.metas.ch et les serveurs du pool)
+MS Name/IP address         Stratum Poll Reach LastRx Last sample
+===============================================================================
+^* ntp11.metas.ch                1   6    37    57    -24us[ -113us] +/- 4744us
+^- dataway.ch                    2   6    37    54   +289us[ +289us] +/-   60ms
+^- bart.nexellent.net            2   6    37    55  -5863us[-5863us] +/-   37ms
 ```
 
 ## 8. Preuve du dialogue avec le serveur de temps
@@ -155,7 +172,32 @@ chronyc tracking
 ```
 
 ```text
-(à compléter : `^*` devant la source retenue, Reference ID, Stratum 2)
+  .-- Source mode  '^' = server, '=' = peer, '#' = local clock.
+ / .- Source state '*' = current best, '+' = combined, '-' = not combined,
+| /             'x' = may be in error, '~' = too variable, '?' = unusable.
+||                                                 .- xxxx [ yyyy ] +/- zzzz
+||      Reachability register (octal) -.           |  xxxx = adjusted offset,
+||      Log2(Polling interval) --.      |          |  yyyy = measured offset,
+||                                \     |          |  zzzz = estimated error.
+||                                 |    |           \
+MS Name/IP address         Stratum Poll Reach LastRx Last sample
+===============================================================================
+^* ntp11.metas.ch                1   6    37    25    -24us[ -113us] +/- 4744us
+^- dataway.ch                    2   6    37    22   +289us[ +289us] +/-   60ms
+^- bart.nexellent.net            2   6    37    23  -5863us[-5863us] +/-   37ms
+Reference ID    : C3B01ACC (ntp11.metas.ch)
+Stratum         : 2
+Ref time (UTC)  : Mon Nov 16 10:55:57 2026
+System time     : 0.000074244 seconds slow of NTP time
+Last offset     : -0.000089228 seconds
+RMS offset      : 0.000089228 seconds
+Frequency       : 10.788 ppm fast
+Residual freq   : -1.254 ppm
+Skew            : 0.252 ppm
+Root delay      : 0.009181583 seconds
+Root dispersion : 0.000302354 seconds
+Update interval : 64.6 seconds
+Leap status     : Normal
 ```
 
 ## 9. Preuve des requêtes entrantes (Win et Lin)
