@@ -1,1 +1,190 @@
-.
+# Serveur NTP Debian (chrony)
+
+| Élément | Valeur |
+|---|---|
+| Hostname | `NTP-SRV-LIN` |
+| IP | `10.229.38.170/20` |
+| Passerelle | `10.229.32.1` |
+| DNS | `10.229.60.22`, `10.229.28.22` |
+| Source primaire | `ntp11.metas.ch` |
+| Source secondaire | `ch.pool.ntp.org` |
+| Stratum | 2 |
+| Réseau autorisé | `10.229.32.0/20` |
+| Fuseau | `Europe/Zurich` |
+
+## Prérequis : IP statique
+
+`/etc/network/interfaces` :
+
+```text
+auto ens18
+iface ens18 inet static
+    address 10.229.38.170
+    netmask 255.255.240.0
+    gateway 10.229.32.1
+    dns-nameservers 10.229.60.22 10.229.28.22
+```
+
+```bash
+ip -br a; ip r | grep default
+```
+
+```text
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+ens18            UP             10.229.38.170/20 fe80::9b7:8934:c981:7aae/64
+default via 10.229.32.1 dev ens18 onlink
+```
+
+---
+
+## 1. NTP is a service
+
+```bash
+sudo apt update && sudo apt install -y chrony
+sudo systemctl enable --now chrony
+systemctl is-active chrony; systemctl is-enabled chrony
+```
+
+```text
+(à compléter)
+```
+
+## 2. Serveurs primaires cohérents avec la position géographique
+
+`ntp11.metas.ch` (METAS, institut fédéral de métrologie, Suisse) en primaire, `ch.pool.ntp.org` (pool suisse) en secondaire.
+
+```bash
+chronyc sources -v
+```
+
+```text
+(à compléter)
+```
+
+## 3. Stratum = 2
+
+```bash
+chronyc tracking | grep Stratum
+```
+
+```text
+Stratum         : 2
+```
+
+METAS est en stratum 1, le serveur synchronisé sur lui est donc en stratum 2.
+
+## 4. Fichier NTP
+
+Fichier édité avec `sudo nano /etc/chrony/chrony.conf`. Contenu final :
+
+```bash
+grep -vE '^\s*(#|$)' /etc/chrony/chrony.conf
+```
+
+```text
+server ntp11.metas.ch
+pool ch.pool.ntp.org maxsources 2
+driftfile /var/lib/chrony/chrony.drift
+makestep 1 3
+rtcsync
+allow 10.229.32.0/20
+logdir /var/log/chrony
+log tracking measurements statistics
+```
+
+- **Anciennes sources supprimées** : aucune autre ligne `server`, `pool` ou `sourcedir` dans le fichier.
+- **Restriction de sous-réseau** : `allow 10.229.32.0/20`.
+- **Config propre** : aucun commentaire ni reste de test (commande ci-dessus, sans lignes commentées ni vides).
+- **iburst non activé** :
+
+```bash
+grep iburst /etc/chrony/chrony.conf
+```
+
+```text
+```
+
+Aucune sortie : `iburst` est absent.
+
+## 5. Logs disponibles et cohérents
+
+```bash
+sudo ls /var/log/chrony
+sudo tail -n 5 /var/log/chrony/tracking.log
+```
+
+```text
+measurements.log  statistics.log  tracking.log
+   Date (UTC) Time     IP Address   St   Freq ppm   Skew ppm     Offset L Co  Offset sd Rem. corr. Root delay Root disp. Max. error
+===================================================================================================================================
+2026-11-11 14:24:33 0.0.0.0          0      8.167     11.168  0.000e+00 ?  0  0.000e+00 -9.477e-17  1.000e+00  1.000e+00  1.500e+00
+2026-11-11 14:26:43 195.176.26.204   2      8.170     11.816  2.103e-03 N  1  7.609e-05 -1.536e-09  8.504e-03  2.014e-04  1.500e+00
+2026-11-11 14:27:48 195.176.26.204   2      8.840     18.048 -1.046e-04 N  2  2.555e-04 -5.485e-10  8.486e-03  2.339e-04  7.614e-03
+```
+
+Cohérence : la 1re ligne (`0.0.0.0`, stratum 0) est le démarrage avant synchro, puis `195.176.26.204` (METAS) en stratum 2, avec un offset qui passe de 2 ms à 0,1 ms. Les dates sont en UTC.
+
+## 6. Fuseau horaire
+
+```bash
+sudo timedatectl set-timezone Europe/Zurich
+timedatectl | grep "Time zone"
+```
+
+```text
+                Time zone: Europe/Zurich (CET, +0100)
+```
+
+## 7. Serveur secondaire (failover)
+
+Le pool `ch.pool.ntp.org maxsources 2` est configuré en plus de `ntp11.metas.ch` (voir point 4). Chrony bascule automatiquement sur une autre source si la première devient indisponible.
+
+```bash
+chronyc sources
+```
+
+```text
+(à compléter : doit montrer ntp11.metas.ch et les serveurs du pool)
+```
+
+## 8. Preuve du dialogue avec le serveur de temps
+
+```bash
+chronyc sources -v
+chronyc tracking
+```
+
+```text
+(à compléter : `^*` devant la source retenue, Reference ID, Stratum 2)
+```
+
+## 9. Preuve des requêtes entrantes (Win et Lin)
+
+```bash
+sudo chronyc clients
+```
+
+```text
+(à compléter : IP du client Windows et du client Linux, compteur NTP en hausse)
+```
+
+---
+
+## Scénario : décalage de -10 minutes
+
+**Given** : authentifié sur le serveur de temps.
+**When** : l'heure est décalée de -10 minutes, puis le service NTP est redémarré.
+**Then** : après quelques minutes, l'heure est de nouveau synchronisée.
+
+```bash
+date
+sudo date -s "10 minutes ago"
+date
+sudo systemctl restart chrony
+chronyc tracking | grep -E "Stratum|System time"
+sudo tail -n 5 /var/log/chrony/tracking.log
+```
+
+```text
+(à compléter : date avant, date après décalage, tracking et logs une fois resynchronisé)
+```
