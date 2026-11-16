@@ -12,15 +12,8 @@ Règle pare-feu UDP 123 entrant (sans elle, Windows ne répond pas aux clients) 
 New-NetFirewallRule -DisplayName "NTP Server UDP 123" -Direction Inbound -Protocol UDP -LocalPort 123 -Action Allow -Profile Any
 ```
 
-Ping (optionnel, pour les tests) :
+Ping :
 
 ```powershell
 Enable-NetFirewallRule -DisplayName "Partage de fichiers et d'imprimantes (Demande d'écho - Trafic entrant ICMPv4)"
-```
-
-Poll plus fréquent (optionnel, 5 min) :
-
-```powershell
-Set-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\W32Time\TimeProviders\NtpClient" -Name SpecialPollInterval -Value 300
-Restart-Service w32time
 ```
