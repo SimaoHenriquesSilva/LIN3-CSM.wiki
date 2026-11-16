@@ -207,7 +207,11 @@ sudo chronyc clients
 ```
 
 ```text
-(à compléter : IP du client Windows et du client Linux, compteur NTP en hausse)
+Hostname                      NTP   Drop Int IntL Last     Cmd   Drop Int  Last
+===============================================================================
+localhost                       0      0   -   -     -      22      0   4  261m
+10.229.38.173                  67      0   9   -   380       0      0   -     -
+10.229.38.172                  31      0  10   -   852       0      0   -     -
 ```
 
 ---
