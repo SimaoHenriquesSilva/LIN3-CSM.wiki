@@ -12,31 +12,6 @@
 | Réseau autorisé | `10.229.32.0/20` |
 | Fuseau | `Europe/Zurich` |
 
-## Prérequis : IP statique
-
-`/etc/network/interfaces` :
-
-```text
-auto ens18
-iface ens18 inet static
-    address 10.229.38.170
-    netmask 255.255.240.0
-    gateway 10.229.32.1
-    dns-nameservers 10.229.60.22 10.229.28.22
-```
-
-```bash
-ip -br a; ip r | grep default
-```
-
-```text
-lo               UNKNOWN        127.0.0.1/8 ::1/128
-ens18            UP             10.229.38.170/20 fe80::9b7:8934:c981:7aae/64
-default via 10.229.32.1 dev ens18 onlink
-```
-
----
-
 ## 1. NTP is a service
 
 ```bash
