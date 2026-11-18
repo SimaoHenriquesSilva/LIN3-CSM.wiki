@@ -15,5 +15,5 @@ New-NetFirewallRule -DisplayName "NTP Server UDP 123" -Direction Inbound -Protoc
 Ping :
 
 ```powershell
-Enable-NetFirewallRule -DisplayName "Partage de fichiers et d'imprimantes (Demande d'écho - Trafic entrant ICMPv4)"
+Enable-NetFirewallRule -DisplayName "File and Printer Sharing (Echo Request - ICMPv4-In)"
 ```
