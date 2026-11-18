@@ -44,7 +44,6 @@ w32tm /resync
 
 ### Autoriser le ping (optionnel, pour les tests)
 
-# Windows en anglais
 Enable-NetFirewallRule -DisplayName "File and Printer Sharing (Echo Request - ICMPv4-In)"
 ```
 
