@@ -43,10 +43,9 @@ w32tm /resync
 ```
 
 ### Autoriser le ping (optionnel, pour les tests)
-
+```
 Enable-NetFirewallRule -DisplayName "File and Printer Sharing (Echo Request - ICMPv4-In)"
 ```
-
 Le ping (ICMP) n'est pas lié au NTP : la règle UDP 123 reste nécessaire.
 
 
@@ -78,14 +77,6 @@ w32tm /resync               # resynchroniser après le redémarrage
 
 ## 4. Logs et suivi en direct
 
-### Événements Windows
-
-Observateur d'événements, Journaux Windows, Système, source `Time-Service`. En PowerShell :
-
-```powershell
-Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Microsoft-Windows-Time-Service'} -MaxEvents 20
-```
-
 ### Log détaillé de W32Time
 
 ```powershell
@@ -98,32 +89,6 @@ Désactiver ensuite :
 ```powershell
 w32tm /debug /disable
 ```
-
-### Capture du trafic NTP (UDP 123) en direct
-
-```powershell
-pktmon filter remove
-pktmon filter add -p 123 -t UDP
-pktmon start --capture --pkt-size 0 --comp nics -m real-time
-# Ctrl+C puis :
-pktmon stop
-```
-
-Pour filtrer sur un client, ajouter `-i IP_UBUNTU` à la commande `pktmon filter add`.
-
-Avec Wireshark, filtre d'affichage : `udp.port == 123 && ip.addr == IP_UBUNTU`.
-
-### Lire la capture
-
-Exemple de ce qu'on doit voir quand tout fonctionne :
-
-```
-Direction Rx : 10.0.x.x.55585 > IP_WINDOWS.123   (requête d'Ubuntu)
-Direction Tx : IP_WINDOWS.123 > 10.0.x.x.55585   (réponse de Windows)
-```
-
-- `Rx` seul, sans `Tx` après : Windows ne répond pas (voir dépannage).
-- Des paquets vers une IP du pool avec port source 123 : c'est la synchro normale de Windows.
 
 ## 5. Commandes utiles
 
