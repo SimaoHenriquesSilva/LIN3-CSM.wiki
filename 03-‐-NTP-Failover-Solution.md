@@ -34,14 +34,6 @@ Sans cette règle, Windows reçoit les requêtes des clients mais ne répond pas
 New-NetFirewallRule -DisplayName "NTP Server UDP 123" -Direction Inbound -Protocol UDP -LocalPort 123 -Action Allow -Profile Any -RemoteAddress 10.0.0.0/16
 ```
 
-### Interrogation plus fréquente (optionnel)
-
-300 s au lieu de 3600 s par défaut. Ne pas descendre plus bas sur le pool public.
-
-```powershell
-Set-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\W32Time\TimeProviders\NtpClient" -Name SpecialPollInterval -Value 300
-```
-
 ### Démarrage automatique et application
 
 ```powershell
@@ -52,23 +44,12 @@ w32tm /resync
 
 ### Autoriser le ping (optionnel, pour les tests)
 
-```powershell
-# Windows en français
-Enable-NetFirewallRule -DisplayName "Partage de fichiers et d'imprimantes (Demande d'écho - Trafic entrant ICMPv4)"
-
 # Windows en anglais
 Enable-NetFirewallRule -DisplayName "File and Printer Sharing (Echo Request - ICMPv4-In)"
 ```
 
 Le ping (ICMP) n'est pas lié au NTP : la règle UDP 123 reste nécessaire.
 
-### Changer l'IP de Debian sur une machine déjà configurée
-
-```powershell
-w32tm /config /manualpeerlist:"NOUVELLE_IP,0x8 ch.pool.ntp.org,0x8" /syncfromflags:manual /update
-Restart-Service w32time
-w32tm /resync
-```
 
 ## 2. Vérifications
 
@@ -83,12 +64,6 @@ Vérifier que la règle pare-feu existe :
 
 ```powershell
 Get-NetFirewallRule -DisplayName "NTP Server UDP 123" | Select DisplayName,Enabled,Profile
-```
-
-Tester que Windows répond, depuis un autre poste :
-
-```powershell
-w32tm /stripchart /computer:IP_WINDOWS /samples:3 /dataonly
 ```
 
 ## 3. Couper et remettre le service
