@@ -232,8 +232,57 @@ sudo tail -n 5 /var/log/chrony/tracking.log
 ```
 
 ```text
-(à compléter : date avant, date après décalage, tracking et logs une fois resynchronisé)
+$ date
+Wed 18 Nov 15:09:51 CET 2026
+
+$ sudo date -s "10 minutes ago"
+Wed 18 Nov 15:00:00 CET 2026
+
+$ date
+Wed 18 Nov 15:00:01 CET 2026
+
+$ sudo systemctl restart chrony
+
+$ chronyc tracking | grep -E "Stratum|System time"
+Stratum         : 0
+System time     : 0.000000000 seconds fast of NTP time
+
+$ sudo tail -n 5 /var/log/chrony/tracking.log
+2026-11-18 14:00:05 0.0.0.0          0     10.481      0.107  0.000e+00 ?  0  0.000e+00  1.449e-13  8.227e-03  1.009e-03  5.467e-03
+===================================================================================================================================
+   Date (UTC) Time     IP Address   St   Freq ppm   Skew ppm     Offset L Co  Offset sd Rem. corr. Root delay Root disp. Max. error
+===================================================================================================================================
+2026-11-18 14:00:05 0.0.0.0          0     10.481      0.107  0.000e+00 ?  0  0.000e+00 -1.358e-16  1.000e+00  1.000e+00  1.500e+00
+
+$ date
+Wed 18 Nov 15:00:20 CET 2026
+
+$ date
+Wed 18 Nov 15:01:25 CET 2026
+
+$ date
+Wed 18 Nov 15:02:02 CET 2026
+
+$ date
+Wed 18 Nov 15:12:39 CET 2026
 ```
+
+### Preuve de la resynchronisation
+
+```bash
+chronyc tracking | grep -E "Reference ID|Stratum|System time|Leap status"
+sudo journalctl -u chrony --no-pager | grep -i "stepped"
+```
+
+```text
+Reference ID    : C3B01ACC (ntp11.metas.ch)
+Stratum         : 2
+System time     : 0.000083674 seconds slow of NTP time
+Leap status     : Normal
+Nov 18 15:12:15 NTP-SRV-LIN chronyd[2224]: System clock was stepped by 599.999963 seconds
+```
+
+Chrony a corrigé l'écart de 10 minutes (599,99 s) d'un seul saut à 15:12:15, puis le serveur est repassé en `Stratum 2`, synchronisé sur `ntp11.metas.ch` (`Leap status : Normal`).
 
 ## 10. Lancement du script d'automatisation du serveur
 
