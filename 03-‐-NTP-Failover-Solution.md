@@ -125,43 +125,7 @@ Direction Tx : IP_WINDOWS.123 > 10.0.x.x.55585   (réponse de Windows)
 - `Rx` seul, sans `Tx` après : Windows ne répond pas (voir dépannage).
 - Des paquets vers une IP du pool avec port source 123 : c'est la synchro normale de Windows.
 
-## 5. Dépannage
-
-### Windows ne répond pas aux clients
-
-Symptôme : dans pktmon, des `Rx` d'Ubuntu mais aucun `Tx` en retour.
-
-À vérifier dans l'ordre :
-
-1. **Règle pare-feu UDP 123 manquante** (cause la plus fréquente). pktmon capture avant le pare-feu, donc il voit le paquet arriver même s'il est ensuite bloqué.
-   ```powershell
-   Get-NetFirewallRule -DisplayName "NTP Server UDP 123" | Select DisplayName,Enabled,Profile
-   ```
-2. **Serveur NTP non activé** : `NtpServer` doit avoir `Enabled : 1` et `AnnounceFlags` doit valoir 5.
-   ```powershell
-   w32tm /query /configuration | findstr /i "Enabled AnnounceFlags"
-   ```
-3. **Windows non synchronisé** (source `Local CMOS Clock` ou stratum 0/16) : il refuse de servir l'heure.
-   ```powershell
-   w32tm /resync
-   w32tm /query /status
-   ```
-
-### Le ping ne marche pas
-
-Activer la règle ICMPv4 (section 2) pour le bon profil réseau :
-
-```powershell
-Get-NetConnectionProfile
-```
-
-Vérifier aussi que l'onglet Étendue de la règle n'est pas limité à un autre sous-réseau.
-
-### Windows ne bascule pas sur le pool quand Debian tombe
-
-W32Time interroge selon `SpecialPollInterval` (3600 s par défaut). Le réduire à 300 s (section 2) accélère la bascule.
-
-## 6. Commandes utiles
+## 5. Commandes utiles
 
 | But | Commande |
 |---|---|
