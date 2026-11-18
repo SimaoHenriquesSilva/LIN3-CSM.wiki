@@ -77,6 +77,28 @@ w32tm /resync               # resynchroniser après le redémarrage
 
 ## 4. Logs et suivi en direct
 
+### Capture du trafic NTP (UDP 123) en direct
+
+```powershell
+pktmon filter remove
+pktmon filter add -p 123 -t UDP
+pktmon start --capture --pkt-size 0 --comp nics -m real-time
+# Ctrl+C puis :
+pktmon stop
+```
+### Lire la capture
+
+Exemple de ce qu'on doit voir quand tout fonctionne :
+
+```
+Direction Rx : 10.0.x.x.55585 > IP_WINDOWS.123   (requête d'Ubuntu)
+Direction Tx : IP_WINDOWS.123 > 10.0.x.x.55585   (réponse de Windows)
+```
+
+- `Rx` seul, sans `Tx` après : Windows ne répond pas.
+- Des paquets vers une IP du pool avec port source 123 : c'est la synchro normale de Windows.
+
+
 ### Log détaillé de W32Time
 
 ```powershell
