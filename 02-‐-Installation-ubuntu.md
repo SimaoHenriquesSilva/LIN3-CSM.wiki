@@ -1,5 +1,6 @@
 ```bash
-sudo nano /etc/chrony/chrony.conf
+git clone 
+chmod +x LIN3-CSM/cli-lin-chrony.sh
 ```
 ```bash
 #Fichier de configuration Chrony
