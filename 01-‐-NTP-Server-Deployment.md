@@ -234,3 +234,21 @@ sudo tail -n 5 /var/log/chrony/tracking.log
 ```text
 (à compléter : date avant, date après décalage, tracking et logs une fois resynchronisé)
 ```
+
+## 10. Lancement du script d'automatisation du serveur
+
+### Installation de git + clone du repo
+
+```bash
+sudo apt install -y git
+git clone https://github.com/SimaoHenriquesSilva/LIN3-CSM.git
+```
+### Lancement du script
+
+```bash
+cd LIN3-CSM
+chmod +x setup-ntp.sh
+sudo ./setup-ntp.sh
+```
+
+
