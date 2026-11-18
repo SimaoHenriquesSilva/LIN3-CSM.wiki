@@ -1,14 +1,5 @@
 ```bash
-git clone 
+git clone https://github.com/SimaoHenriquesSilva/LIN3-CSM.git
 chmod +x LIN3-CSM/cli-lin-chrony.sh
-```
-```bash
-#Fichier de configuration Chrony
-server 10.229.38.170 prefer
-server 10.229.38.172
-driftfile /var/lib/chrony/chrony.drift
-makestep 1 3
-rtcsync
-logdir /var/log/chrony
-log tracking measurements statistics
+sudo ./LIN3-CSM/cli-lin-chrony.sh
 ```
