@@ -189,6 +189,20 @@ localhost                       0      0   -   -     -      22      0   4  261m
 10.229.38.172                  31      0  10   -   852       0      0   -     -
 ```
 
+```bash
+sudo tcpdump -ni ens5 udp port 123
+```
+
+```text
+15:27:27.013366 IP 10.0.3.11.123 > 10.0.3.10.123: NTPv3, Client, length 48
+15:27:27.013492 IP 10.0.3.10.123 > 10.0.3.11.123: NTPv3, Server, length 48
+15:28:10.516687 IP 10.0.3.12.54325 > 10.0.3.10.123: NTPv4, Client, length 48
+15:28:10.516809 IP 10.0.3.10.123 > 10.0.3.12.54325: NTPv4, Server, length 48
+```
+
+`10.0.3.11` (Windows) et `10.0.3.12` (Linux) envoient des requêtes `Client` au serveur `10.0.3.10`, qui répond à chacune par un paquet `Server`.
+
+
 ---
 
 ## Scénario : décalage de -10 minutes
