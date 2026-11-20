@@ -3,14 +3,10 @@
 | Élément | Valeur |
 |---|---|
 | Hostname | `NTP-SRV-LIN` |
-| IP | `10.229.38.170/20` |
-| Passerelle | `10.229.32.1` |
-| DNS | `10.229.60.22`, `10.229.28.22` |
-| Source primaire | `ntp11.metas.ch` |
-| Source secondaire | `ch.pool.ntp.org` |
-| Stratum | 2 |
-| Réseau autorisé | `10.229.32.0/20` |
-| Fuseau | `Europe/Zurich` |
+| IP | `10.0.3.10/28` |
+| Pool primaire | `ie.pool.ntp.org` |
+| Stratum | 3 |
+| Fuseau | `Europe/Dublin` |
 
 ## 1. NTP is a service
 
