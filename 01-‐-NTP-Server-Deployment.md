@@ -44,9 +44,10 @@ chronyc sources -v
 ||                                 |    |           \
 MS Name/IP address         Stratum Poll Reach LastRx Last sample
 ===============================================================================
-^* ntp11.metas.ch                1   6    37    25    -24us[ -113us] +/- 4744us
-^- dataway.ch                    2   6    37    22   +289us[ +289us] +/-   60ms
-^- bart.nexellent.net            2   6    37    23  -5863us[-5863us] +/-   37ms
+^* t2.time.ir2.yahoo.com         2   6   377    54    +64us[  +61us] +/- 1000us
+^- meg.magnet.ie                 2   6   377    54   -446us[ -449us] +/-   20ms
+^+ t1.time.ir2.yahoo.com         2   6   377    53    +24us[  +24us] +/- 1939us
+^- chris.magnet.ie               2   6   377    52    -59us[  -59us] +/-   28ms
 ```
 
 ## 3. Stratum = 2
