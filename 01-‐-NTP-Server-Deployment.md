@@ -23,7 +23,7 @@ enabled
 
 ## 2. Serveurs primaires cohérents avec la position géographique
 
-`ntp11.metas.ch` (METAS, institut fédéral de métrologie, Suisse) en primaire, `ch.pool.ntp.org` (pool suisse) en secondaire.
+`ie.pool.ntp.org` est le pool de serveur NTP irlandais.
 
 ```bash
 chronyc sources -v
@@ -48,15 +48,22 @@ MS Name/IP address         Stratum Poll Reach LastRx Last sample
 
 ## 3. Stratum = 2
 
+Le stratum était un stratum 2 avec les serveurs NTP suisse mais en irlande aucun stratum 1 n'est disponible donc impossible d'avoir du stratum.
+
 ```bash
 chronyc tracking | grep Stratum
 ```
 
+Stratum serveurs NTP suisse
 ```text
 Stratum         : 2
 ```
 
-METAS est en stratum 1, le serveur synchronisé sur lui est donc en stratum 2.
+Stratum serveurs NTP irlandais
+```text
+Stratum         : 3
+```
+
 
 ## 4. Fichier NTP
 
@@ -67,12 +74,11 @@ grep -vE '^\s*(#|$)' /etc/chrony/chrony.conf
 ```
 
 ```text
-server ntp11.metas.ch
-pool ch.pool.ntp.org maxsources 2
+pool ie.pool.ntp.org maxsources 4
 driftfile /var/lib/chrony/chrony.drift
 makestep 1 3
 rtcsync
-allow 10.229.32.0/20
+allow 10.0.3.0/28
 logdir /var/log/chrony
 log tracking measurements statistics
 ```
@@ -100,29 +106,28 @@ sudo tail -n 5 /var/log/chrony/tracking.log
 
 ```text
 measurements.log  statistics.log  tracking.log
-   Date (UTC) Time     IP Address   St   Freq ppm   Skew ppm     Offset L Co  Offset sd Rem. corr. Root delay Root disp. Max. error
-===================================================================================================================================
-2026-11-11 14:24:33 0.0.0.0          0      8.167     11.168  0.000e+00 ?  0  0.000e+00 -9.477e-17  1.000e+00  1.000e+00  1.500e+00
-2026-11-11 14:26:43 195.176.26.204   2      8.170     11.816  2.103e-03 N  1  7.609e-05 -1.536e-09  8.504e-03  2.014e-04  1.500e+00
-2026-11-11 14:27:48 195.176.26.204   2      8.840     18.048 -1.046e-04 N  2  2.555e-04 -5.485e-10  8.486e-03  2.339e-04  7.614e-03
+2026-11-20 14:47:24 188.125.64.7     3     -4.204      0.195 -8.046e-05 N  2  7.515e-05  1.282e-05  9.476e-04  4.739e-04  1.093e-03
+2026-11-20 14:48:28 188.125.64.7     3     -4.238      0.157 -2.616e-05 N  2  6.520e-05  1.709e-05  1.028e-03  3.389e-04  1.119e-03
+2026-11-20 14:49:33 188.125.64.7     3     -4.255      0.130 -7.998e-06 N  2  4.814e-05  2.396e-05  1.028e-03  3.462e-04  9.718e-04
+2026-11-20 14:50:38 188.125.64.7     3     -4.266      0.116 -3.379e-06 N  2  6.054e-05  1.774e-05  1.028e-03  3.540e-04  9.663e-04
+2026-11-20 14:51:43 188.125.64.7     3     -4.278      0.110 -3.218e-06 N  2  6.757e-05  1.624e-05  1.028e-03  3.599e-04  9.618e-04
 ```
 
-Cohérence : la 1re ligne (`0.0.0.0`, stratum 0) est le démarrage avant synchro, puis `195.176.26.204` (METAS) en stratum 2, avec un offset qui passe de 2 ms à 0,1 ms. Les dates sont en UTC.
+Le journal tracking.log confirme que le serveur NTP-SRV-LIN fonctionne en Stratum 3. Le décalage horaire se stabilise progressivement autour de -4,308 secondes, tandis que l'incertitude diminue de 0,104 à 0,055 seconde entre les dernières mesures, ce qui témoigne d'une amélioration de la stabilité de la synchronisation.
 
 ## 6. Fuseau horaire
 
 ```bash
-sudo timedatectl set-timezone Europe/Zurich
 timedatectl | grep "Time zone"
 ```
 
 ```text
-                Time zone: Europe/Zurich (CET, +0100)
+Time zone: Europe/Dublin (GMT, +0000)
 ```
 
 ## 7. Serveur secondaire (failover)
 
-Le pool `ch.pool.ntp.org maxsources 2` est configuré en plus de `ntp11.metas.ch` (voir point 4). Chrony bascule automatiquement sur une autre source si la première devient indisponible.
+Le pool 'ie.pool.ntp.org' maxsources 4 est configuré en complément des serveurs NTP principaux. Chrony sélectionne automatiquement les sources disponibles et peut basculer vers une autre source en cas d'indisponibilité de l'une d'entre elles.
 
 ```bash
 chronyc sources
@@ -131,9 +136,10 @@ chronyc sources
 ```text
 MS Name/IP address         Stratum Poll Reach LastRx Last sample
 ===============================================================================
-^* ntp11.metas.ch                1   6    37    57    -24us[ -113us] +/- 4744us
-^- dataway.ch                    2   6    37    54   +289us[ +289us] +/-   60ms
-^- bart.nexellent.net            2   6    37    55  -5863us[-5863us] +/-   37ms
+^* t2.time.ir2.yahoo.com         2   7   377    94  +2192ns[+3669ns] +/-  813us
+^- meg.magnet.ie                 2   8   377    99   -356us[ -355us] +/-   18ms
+^+ t1.time.ir2.yahoo.com         2   8   377    96    +47us[  +48us] +/- 1914us
+^- chris.magnet.ie               2   8   377    93  +9503ns[+9503ns] +/-   44ms
 ```
 
 ## 8. Preuve du dialogue avec le serveur de temps
@@ -154,21 +160,22 @@ chronyc tracking
 ||                                 |    |           \
 MS Name/IP address         Stratum Poll Reach LastRx Last sample
 ===============================================================================
-^* ntp11.metas.ch                1   6    37    25    -24us[ -113us] +/- 4744us
-^- dataway.ch                    2   6    37    22   +289us[ +289us] +/-   60ms
-^- bart.nexellent.net            2   6    37    23  -5863us[-5863us] +/-   37ms
-Reference ID    : C3B01ACC (ntp11.metas.ch)
-Stratum         : 2
-Ref time (UTC)  : Mon Nov 16 10:55:57 2026
-System time     : 0.000074244 seconds slow of NTP time
-Last offset     : -0.000089228 seconds
-RMS offset      : 0.000089228 seconds
-Frequency       : 10.788 ppm fast
-Residual freq   : -1.254 ppm
-Skew            : 0.252 ppm
-Root delay      : 0.009181583 seconds
-Root dispersion : 0.000302354 seconds
-Update interval : 64.6 seconds
+^* t2.time.ir2.yahoo.com         2   7   377   106  +2192ns[+3669ns] +/-  813us
+^- meg.magnet.ie                 2   8   377   111   -356us[ -355us] +/-   18ms
+^+ t1.time.ir2.yahoo.com         2   8   377   108    +47us[  +48us] +/- 1914us
+^- chris.magnet.ie               2   8   377   105  +9503ns[+9503ns] +/-   44ms
+Reference ID    : BC7D4007 (t2.time.ir2.yahoo.com)
+Stratum         : 3
+Ref time (UTC)  : Fri Nov 20 15:01:26 2026
+System time     : 0.000004826 seconds fast of NTP time
+Last offset     : +0.000001477 seconds
+RMS offset      : 0.000042087 seconds
+Frequency       : 4.308 ppm slow
+Residual freq   : +0.000 ppm
+Skew            : 0.055 ppm
+Root delay      : 0.001015037 seconds
+Root dispersion : 0.000430376 seconds
+Update interval : 129.4 seconds
 Leap status     : Normal
 ```
 
@@ -181,9 +188,9 @@ sudo chronyc clients
 ```text
 Hostname                      NTP   Drop Int IntL Last     Cmd   Drop Int  Last
 ===============================================================================
-localhost                       0      0   -   -     -      22      0   4  261m
-10.229.38.173                  67      0   9   -   380       0      0   -     -
-10.229.38.172                  31      0  10   -   852       0      0   -     -
+10.0.3.12                      61      0   5   -     9       0      0   -     -
+10.0.3.11                      28      0   8   -    68       0      0   -     -
+localhost                       0      0   -   -     -      28      0   4    31
 ```
 
 ```bash
@@ -219,13 +226,10 @@ sudo tail -n 5 /var/log/chrony/tracking.log
 
 ```text
 $ date
-Wed 18 Nov 15:09:51 CET 2026
+Wed 18 Nov 15:10:00 CET 2026
 
 $ sudo date -s "10 minutes ago"
-Wed 18 Nov 15:00:00 CET 2026
-
-$ date
-Wed 18 Nov 15:00:01 CET 2026
+Fri Nov 20 14:55:32 GMT 2026
 
 $ sudo systemctl restart chrony
 
@@ -234,23 +238,15 @@ Stratum         : 0
 System time     : 0.000000000 seconds fast of NTP time
 
 $ sudo tail -n 5 /var/log/chrony/tracking.log
-2026-11-18 14:00:05 0.0.0.0          0     10.481      0.107  0.000e+00 ?  0  0.000e+00  1.449e-13  8.227e-03  1.009e-03  5.467e-03
+2026-11-20 14:55:06 0.0.0.0          0     -4.313      0.051  0.000e+00 ?  0  0.000e+00  7.385e-17  1.000e+00  1.000e+00  1.500e+00
 ===================================================================================================================================
    Date (UTC) Time     IP Address   St   Freq ppm   Skew ppm     Offset L Co  Offset sd Rem. corr. Root delay Root disp. Max. error
 ===================================================================================================================================
-2026-11-18 14:00:05 0.0.0.0          0     10.481      0.107  0.000e+00 ?  0  0.000e+00 -1.358e-16  1.000e+00  1.000e+00  1.500e+00
+2026-11-20 14:56:19 0.0.0.0          0     -4.313      0.051  0.000e+00 ?  0  0.000e+00  3.964e-17  1.000e+00  1.000e+00  1.500e+00
 
 $ date
-Wed 18 Nov 15:00:20 CET 2026
+Fri Nov 20 15:08:54 GMT 2026
 
-$ date
-Wed 18 Nov 15:01:25 CET 2026
-
-$ date
-Wed 18 Nov 15:02:02 CET 2026
-
-$ date
-Wed 18 Nov 15:12:39 CET 2026
 ```
 
 ### Preuve de la resynchronisation
@@ -261,14 +257,14 @@ sudo journalctl -u chrony --no-pager | grep -i "stepped"
 ```
 
 ```text
-Reference ID    : C3B01ACC (ntp11.metas.ch)
-Stratum         : 2
-System time     : 0.000083674 seconds slow of NTP time
+Reference ID    : BC7D4007 (t2.time.ir2.yahoo.com)
+Stratum         : 3
+System time     : 0.000000000 seconds slow of NTP time
 Leap status     : Normal
-Nov 18 15:12:15 NTP-SRV-LIN chronyd[2224]: System clock was stepped by 599.999963 seconds
+Nov 20 15:08:30 NTP-SRV-LIN chronyd[3604]: System clock was stepped by 600.000136 seconds
 ```
 
-Chrony a corrigé l'écart de 10 minutes (599,99 s) d'un seul saut à 15:12:15, puis le serveur est repassé en `Stratum 2`, synchronisé sur `ntp11.metas.ch` (`Leap status : Normal`).
+Chrony a détecté le décalage horaire de 10 minutes et a corrigé l'horloge système par un saut de 600 secondes. Après la correction, le serveur NTP-SRV-LIN a retrouvé une synchronisation opérationnelle en Stratum 3, en utilisant ses sources NTP de Stratum 2 (t2.time.ir2.yahoo.com), avec un état Leap status : Normal.
 
 ## 10. Lancement du script d'automatisation du serveur
 
@@ -286,7 +282,7 @@ chmod +x setup-ntp.sh
 sudo ./setup-ntp.sh
 ```
 
-## 11. Explication sur le choix des serveurs NTP
+## 11. Explication sur le choix des serveurs NTP (Pas utiliser car nécessite de mettre les IP en brutes ce qui n'est pas une bonne pratique)
 
 On récupère les IP de `ie.pool.ntp.org`, on garde celles en stratum 2, puis on mesure le RTT pour retenir les 4 plus proches.
 
