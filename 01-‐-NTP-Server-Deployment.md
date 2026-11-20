@@ -84,9 +84,9 @@ log tracking measurements statistics
 ```
 
 - **Anciennes sources supprimées** : aucune autre ligne `server`, `pool` ou `sourcedir` dans le fichier.
-- **Restriction de sous-réseau** : `allow 10.229.32.0/20`.
+- **Restriction de sous-réseau** : `allow 10.0.3.0/28`.
 - **Config propre** : aucun commentaire ni reste de test (commande ci-dessus, sans lignes commentées ni vides).
-- **iburst non activé** :
+- **iburst non activé** : aucune directive `iburst` dans le fichier :
 
 ```bash
 grep iburst /etc/chrony/chrony.conf
