@@ -289,4 +289,56 @@ chmod +x setup-ntp.sh
 sudo ./setup-ntp.sh
 ```
 
+## 11. Explication sur le choix des serveurs NTP
+
+On récupère les IP de `ie.pool.ntp.org`, on garde celles en stratum 2, puis on mesure le RTT pour retenir les 4 plus proches.
+
+### IP du pool + filtre stratum 2
+
+Le stratum est l'octet n°2 de la réponse NTP. Requête en Python 3 (rien à installer) :
+
+```bash
+for n in 0 1 2 3; do getent ahostsv4 "$n.ie.pool.ntp.org" | awk '{print $1}'; done | sort -u | python3 -c '
+import sys, socket
+for ip in sys.stdin.read().split():
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.settimeout(1)
+        s.sendto(b"\x1b" + 47 * b"\0", (ip, 123))
+        if s.recvfrom(48)[0][1] == 2: print(ip)
+    except Exception: pass'
+```
+
+Résultat : 11 IP en stratum 2.
+
+```bash
+NTP_SERVERS="188.125.64.6 188.125.64.7 193.1.15.9 193.1.208.194 193.1.208.195 193.1.236.75 80.93.17.197 81.17.250.2 85.91.1.164 85.91.1.180 89.234.64.77"
+```
+
+### Mesurer la latence
+
+Même requête, avec le temps de réponse en ms, puis `sort -n` : le plus petit est le plus proche.
+
+```bash
+for ip in $NTP_SERVERS; do
+  python3 - "$ip" <<'PY'
+import sys, socket, time
+ip = sys.argv[1]
+s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.settimeout(1)
+t = time.monotonic()
+try:
+    s.sendto(b"\x1b" + 47 * b"\0", (ip, 123)); s.recvfrom(48)
+    print(f"{(time.monotonic() - t) * 1000:.1f} {ip}")
+except Exception: pass
+PY
+done | sort -n
+```
+
+### Résultat retenu (4 sources max)
+
+| RTT | IP |
+|---|---|
+| 0,8 – 1,2 ms | 188.125.64.7 |
+| 0,8 – 1,2 ms | 188.125.64.6 |
+| 1,4 – 1,5 ms | 89.234.64.77 |
+| 1,2 – 1,6 ms | 80.93.17.197 |
 
