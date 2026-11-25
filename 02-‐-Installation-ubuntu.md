@@ -1,9 +1,9 @@
 # Installation
-## Clone du repo
+Clone du repo
 ```bash
 git clone https://github.com/SimaoHenriquesSilva/LIN3-CSM.git
 ```
-## Lancer le script
+Lancer le script
 ```bash
 sudo LIN3-CSM/cli-lin-chrony.sh
 ```
