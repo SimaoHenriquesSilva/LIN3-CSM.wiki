@@ -6,7 +6,7 @@
 | IP | `10.0.3.10/28` |
 | Pool primaire | `ie.pool.ntp.org` |
 | Stratum | 3 |
-| Fuseau | `Europe/Dublin` |
+| Fuseau | `Europe/Zurich` |
 
 ## 1. NTP is a service
 
