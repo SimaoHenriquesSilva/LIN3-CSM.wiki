@@ -144,3 +144,4 @@ Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Microsoft-Window
 Regle pare-feu NTP :
 Get-NetFirewallRule -DisplayName "NTP Server UDP 123" | Get-NetFirewallAddressFilter | Format-Table InstanceID, RemoteAddress -Wrap
 
+Get-NetFirewallRule -DisplayName "NTP Server UDP 123" | Select DisplayName,Enabled,Direction,Action,Profile
