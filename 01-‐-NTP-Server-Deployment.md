@@ -210,6 +210,16 @@ sudo tcpdump -ni ens5 udp port 123
 15:28:10.516809 IP 10.0.3.10.123 > 10.0.3.12.54325: NTPv4, Server, length 48
 ```
 
+TCPdump uniquement avec l'interne :
+```bash
+sudo tcpdump -ni ens5 udp port 123 and src net 10.0.3.0/28 and dst net 10.0.3.0/28
+```
+
+TCPdump uniquement avec l'externe:
+```bash
+sudo tcpdump -ni ens5 udp port 123 and not dst net 10.0.3.0/28 and not src net 10.0.3.0/28
+```
+
 Pour savoir d'ou vienne les IP qui communique avec le serveur :
 ```bash
 getent hosts "IP vu dans le TCPdump"
