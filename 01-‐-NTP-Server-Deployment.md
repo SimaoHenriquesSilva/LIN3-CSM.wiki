@@ -298,7 +298,8 @@ chmod +x setup-ntp.sh
 sudo ./setup-ntp.sh
 ```
 
-## 11. Explication sur le choix des serveurs NTP (Pas utiliser car nécessite de mettre les IP en brutes ce qui n'est pas une bonne pratique)
+## 11. Explication sur le choix des serveurs NTP 
+*Pas utiliser car nécessite de mettre les IP en brutes ce qui n'est pas une bonne pratique*
 
 On récupère les IP de `ie.pool.ntp.org`, on garde celles en stratum 2, puis on mesure le RTT pour retenir les 4 plus proches.
 
