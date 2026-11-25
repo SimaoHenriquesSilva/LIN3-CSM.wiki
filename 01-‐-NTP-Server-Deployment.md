@@ -228,6 +228,9 @@ getent hosts "IP vu dans le TCPdump"
 chronyc sources -n
 ```
 
+```bash
+chronyc -N sources
+```
 
 `10.0.3.11` (Windows) et `10.0.3.12` (Linux) envoient des requêtes `Client` au serveur `10.0.3.10`, qui répond à chacune par un paquet `Server`.
 
