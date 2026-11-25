@@ -264,7 +264,7 @@ Fri Nov 20 15:08:54 GMT 2026
 
 ```
 
-### Preuve de la resynchronisation
+Preuve de la resynchronisation
 
 ```bash
 chronyc tracking | grep -E "Reference ID|Stratum|System time|Leap status"
@@ -283,14 +283,14 @@ Chrony a détecté le décalage horaire de 10 minutes et a corrigé l'horloge sy
 
 ## 10. Lancement du script d'automatisation du serveur
 
-### Installation de git + clone du repo
+Installation de git + clone du repo
 
 ```bash
 sudo apt update
 sudo apt install -y git
 git clone https://github.com/SimaoHenriquesSilva/LIN3-CSM.git
 ```
-### Lancement du script
+Lancement du script
 
 ```bash
 cd LIN3-CSM
@@ -302,7 +302,7 @@ sudo ./setup-ntp.sh
 
 On récupère les IP de `ie.pool.ntp.org`, on garde celles en stratum 2, puis on mesure le RTT pour retenir les 4 plus proches.
 
-### IP du pool + filtre stratum 2
+IP du pool + filtre stratum 2
 
 Le stratum est l'octet n°2 de la réponse NTP. Requête en Python 3 (rien à installer) :
 
@@ -323,7 +323,7 @@ Résultat : 11 IP en stratum 2.
 NTP_SERVERS="188.125.64.6 188.125.64.7 193.1.15.9 193.1.208.194 193.1.208.195 193.1.236.75 80.93.17.197 81.17.250.2 85.91.1.164 85.91.1.180 89.234.64.77"
 ```
 
-### Mesurer la latence
+Mesurer la latence
 
 Même requête, avec le temps de réponse en ms, puis `sort -n` : le plus petit est le plus proche.
 
@@ -342,7 +342,7 @@ PY
 done | sort -n
 ```
 
-### Résultat retenu (4 sources max)
+Résultat retenu (4 sources max)
 
 | RTT | IP |
 |---|---|
