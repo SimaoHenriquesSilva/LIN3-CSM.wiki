@@ -99,10 +99,19 @@ Aucune sortie : `iburst` est absent.
 
 ## 5. Logs disponibles et cohérents
 
+Logs de chrony :
 ```bash
 sudo ls /var/log/chrony
 sudo tail -n 5 /var/log/chrony/tracking.log
 ```
+
+Logs du service chrony :
+```bash
+systemctl status chrony
+journalctl -u chrony --since "1 hour ago"
+journalctl -u chrony -f #permet de voir en direct
+```
+
 
 ```text
 measurements.log  statistics.log  tracking.log
@@ -112,6 +121,8 @@ measurements.log  statistics.log  tracking.log
 2026-11-20 14:50:38 188.125.64.7     3     -4.266      0.116 -3.379e-06 N  2  6.054e-05  1.774e-05  1.028e-03  3.540e-04  9.663e-04
 2026-11-20 14:51:43 188.125.64.7     3     -4.278      0.110 -3.218e-06 N  2  6.757e-05  1.624e-05  1.028e-03  3.599e-04  9.618e-04
 ```
+
+
 
 Le journal tracking.log confirme que le serveur NTP-SRV-LIN fonctionne en Stratum 3. Le décalage horaire se stabilise progressivement autour de -4,308 secondes, tandis que l'incertitude diminue de 0,104 à 0,055 seconde entre les dernières mesures, ce qui témoigne d'une amélioration de la stabilité de la synchronisation.
 
