@@ -204,6 +204,15 @@ sudo tcpdump -ni ens5 udp port 123
 15:28:10.516809 IP 10.0.3.10.123 > 10.0.3.12.54325: NTPv4, Server, length 48
 ```
 
+Pour savoir d'ou vienne les IP qui communique avec le serveur :
+```bash
+getent hosts "IP vu dans le TCPdump"
+```
+```bash
+chronyc sources -n
+```
+
+
 `10.0.3.11` (Windows) et `10.0.3.12` (Linux) envoient des requêtes `Client` au serveur `10.0.3.10`, qui répond à chacune par un paquet `Server`.
 
 
