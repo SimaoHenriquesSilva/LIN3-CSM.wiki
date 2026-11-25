@@ -10,6 +10,10 @@ sudo LIN3-CSM/cli-lin-chrony.sh
 ```bash
 chronyc tracking
 ```
+## Logs
+```bash
+journalctl -u chrony -n 50 --no-pager
+```
 ## Script
 ```bash
 #!/usr/bin/env bash
