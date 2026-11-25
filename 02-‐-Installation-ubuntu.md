@@ -8,7 +8,7 @@ git clone https://github.com/SimaoHenriquesSilva/LIN3-CSM.git
 sudo LIN3-CSM/cli-lin-chrony.sh
 ```
 # Gestion service
-## Voir le stratum
+## Stratum
 ```bash
 chronyc tracking
 ```
