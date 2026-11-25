@@ -112,6 +112,20 @@ Désactiver ensuite :
 w32tm /debug /disable
 ```
 
+### Événements Windows
+
+Observateur d'événements, Journaux Windows, Système, source `Time-Service`. En PowerShell :
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Microsoft-Windows-Time-Service'} -MaxEvents 20
+```
+
+### Historique des changements de source
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Microsoft-Windows-Time-Service'} -MaxEvents 20 | Format-Table TimeCreated, Id, Message -Wrap
+```
+
 ## 5. Commandes utiles
 
 | But | Commande |
