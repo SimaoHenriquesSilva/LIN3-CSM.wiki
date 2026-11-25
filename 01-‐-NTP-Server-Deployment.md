@@ -14,6 +14,7 @@
 sudo apt update && sudo apt install -y chrony
 sudo systemctl enable --now chrony
 systemctl is-active chrony; systemctl is-enabled chrony
+sudo systemctl status chrony
 ```
 
 ```text
