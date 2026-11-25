@@ -11,7 +11,7 @@ PowerShell en administrateur.
 
 ```powershell
 # Debian en priorité, pool en secours (0x8 = mode client normal, sans rafale)
-w32tm /config /manualpeerlist:"10.0.3.10,0x8 ch.pool.ntp.org,0x8" /syncfromflags:manual /reliable:yes /update
+w32tm /config /manualpeerlist:"10.0.3.10,0x8 ie.pool.ntp.org,0x8" /syncfromflags:manual /reliable:yes /update
 ```
 
 ### Activer le serveur NTP
