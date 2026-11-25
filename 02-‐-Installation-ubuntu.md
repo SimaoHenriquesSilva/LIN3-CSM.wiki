@@ -6,7 +6,7 @@ git clone https://github.com/SimaoHenriquesSilva/LIN3-CSM.git
 ```bash
 sudo LIN3-CSM/cli-lin-chrony.sh
 ```
-## Voir le tracking
+## Voir le stratum
 ```bash
 chronyc tracking
 ```
