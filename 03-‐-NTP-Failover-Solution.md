@@ -139,8 +139,12 @@ Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Microsoft-Window
 | Remettre le service | `Start-Service w32time` |
 | Redémarrer le service | `Restart-Service w32time` |
 | État du service | `Get-Service w32time` |
-| Règle pare-feu NTP | `Get-NetFirewallRule -DisplayName "NTP Server UDP 123" | Select DisplayName,Enabled,Direction,Action,Profile` |
-| Pour voir les IP autorisées |`Get-NetFirewallRule -DisplayName "NTP Server UDP 123" | Get-NetFirewallAddressFilter | Select RemoteAddress` |
-| Voir port autorisé | `Get-NetFirewallRule -DisplayName "NTP Server UDP 123" | Get-NetFirewallPortFilter | Select Protocol,LocalPort` |
 | Timezone | `Get-TimeZone` |
+
+Regle pare-feu NTP :
+Get-NetFirewallRule -DisplayName "NTP Server UDP 123" | Select DisplayName,Enabled,Direction,Action,Profile
+
+Voir Ip et port autorisé:
+Get-NetFirewallRule -DisplayName "NTP Server UDP 123" | Get-NetFirewallAddressFilter | Select RemoteAddress
+Get-NetFirewallRule -DisplayName "NTP Server UDP 123" | Get-NetFirewallPortFilter | Select Protocol,LocalPort
 
