@@ -1,4 +1,4 @@
-#Installation service
+# Installation service
 ## Clone du repo
 ```bash
 git clone https://github.com/SimaoHenriquesSilva/LIN3-CSM.git
@@ -7,7 +7,7 @@ git clone https://github.com/SimaoHenriquesSilva/LIN3-CSM.git
 ```bash
 sudo LIN3-CSM/cli-lin-chrony.sh
 ```
-#Gestion service
+# Gestion service
 ## Voir le stratum
 ```bash
 chronyc tracking
