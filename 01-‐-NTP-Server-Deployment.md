@@ -47,6 +47,13 @@ MS Name/IP address         Stratum Poll Reach LastRx Last sample
 ^- chris.magnet.ie               2   6   377    52    -59us[  -59us] +/-   28ms
 ```
 
+```bash
+exec 3<>/dev/tcp/whois.ripe.net/43
+echo "193.1.15.9" >&3
+cat <&3 | grep -iE 'netname|country|descr'
+exec 3<&-
+```
+
 ## 3. Stratum = 2
 
 Le stratum était un stratum 2 avec les serveurs NTP suisse mais en irlande aucun stratum 1 n'est disponible donc impossible d'avoir du stratum.
