@@ -271,6 +271,7 @@ Chrony a détecté le décalage horaire de 10 minutes et a corrigé l'horloge sy
 ### Installation de git + clone du repo
 
 ```bash
+sudo apt update
 sudo apt install -y git
 git clone https://github.com/SimaoHenriquesSilva/LIN3-CSM.git
 ```
